@@ -22,3 +22,20 @@ backend/storage_data/
 
 # OS/editor junk
 .DS_Store
+
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+backend/.venv/
+
+# Next.js build output
+.next/
+frontend/.next/
+
+# Uploaded documents (local storage, not meant for git)
+backend/storage_data/
