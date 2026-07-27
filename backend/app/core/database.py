@@ -4,7 +4,16 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker, declarative_base
 from app.core.environment import settings  
 
-engine = create_engine(settings.database_url, echo=True)
+# El proyecto usa psycopg (v3), no psycopg2. SQLAlchemy asume psycopg2 por
+# defecto para URLs "postgresql://" sin driver explícito, así que forzamos
+# el driver correcto aquí en vez de depender de que cada .env lo especifique.
+_db_url = settings.database_url
+if _db_url.startswith("postgresql://"):
+    _db_url = _db_url.replace("postgresql://", "postgresql+psycopg://", 1)
+elif _db_url.startswith("postgres://"):
+    _db_url = _db_url.replace("postgres://", "postgresql+psycopg://", 1)
+
+engine = create_engine(_db_url, echo=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
