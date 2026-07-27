@@ -1,17 +1,34 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { StatCard, KnowledgeHubHeader, SearchBar, SuccessMessage, DocumentList } from "./components";
 import { QuickUploadModal } from "../chat/QuickUploadModal";
 import { useDocuments } from "./hooks/useDocuments";
 import { calculateAverageConfidence } from "./utils/chatUtils";
-import { KNOWLEDGE_HUB_STATS, DELETE_SUCCESS_DURATION } from "./constants";
+import { DELETE_SUCCESS_DURATION } from "./constants";
+
+const STATUS_FILTERS = [
+  { value: "all", label: "All" },
+  { value: "processed", label: "Ready" },
+  { value: "failed", label: "Failed" },
+] as const;
 
 export default function KnowledgeHubPanel({ onBack }: { onBack: () => void }) {
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [showFilters, setShowFilters] = useState(false);
   
   const { documents, total, totalQueries, isLoading, error, deletingDocId, fetchDocuments, deleteDocument } = useDocuments();
   const calculatedAccuracy = calculateAverageConfidence();
   const avgAccuracy = calculatedAccuracy > 0 ? calculatedAccuracy : null;
+
+  const filteredDocuments = useMemo(() => {
+    return documents.filter((doc) => {
+      const matchesSearch = doc.filename.toLowerCase().includes(searchQuery.trim().toLowerCase());
+      const matchesStatus = statusFilter === "all" || doc.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+  }, [documents, searchQuery, statusFilter]);
 
   const handleDeleteDocument = async (id: number) => {
     const success = await deleteDocument(id);
@@ -23,7 +40,7 @@ export default function KnowledgeHubPanel({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <div className="w-full h-full min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/5 flex flex-col overflow-y-auto">
+    <div className="w-full h-full min-h-screen bg-background flex flex-col overflow-y-auto">
       <KnowledgeHubHeader 
         onBack={onBack}
         onUploadClick={() => setIsUploadDialogOpen(true)}
@@ -60,7 +77,29 @@ export default function KnowledgeHubPanel({ onBack }: { onBack: () => void }) {
           />
         </div>
 
-        <SearchBar />
+        <div className="flex flex-col gap-3">
+          <SearchBar
+            onSearch={setSearchQuery}
+            onFilterClick={() => setShowFilters((prev) => !prev)}
+          />
+          {showFilters && (
+            <div className="flex flex-wrap items-center gap-2">
+              {STATUS_FILTERS.map((filter) => (
+                <button
+                  key={filter.value}
+                  onClick={() => setStatusFilter(filter.value)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                    statusFilter === filter.value
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-card text-muted-foreground border-border hover:bg-muted/40"
+                  }`}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         {deleteConfirmId && (
           <SuccessMessage message="Document deleted successfully" />
@@ -70,7 +109,7 @@ export default function KnowledgeHubPanel({ onBack }: { onBack: () => void }) {
           <div className="text-foreground font-medium text-base">Active Knowledge Sources</div>
           
           <DocumentList
-            documents={documents}
+            documents={filteredDocuments}
             isLoading={isLoading}
             error={error}
             onDelete={handleDeleteDocument}

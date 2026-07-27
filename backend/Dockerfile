@@ -11,11 +11,15 @@ WORKDIR /app
 # Copiar dependencias
 COPY pyproject.toml uv.lock ./
 
-# Instalar dependencias
-RUN uv sync --frozen --no-cache
+# Instalar dependencias (regenera uv.lock si pyproject.toml cambió)
+RUN uv sync --no-cache
 
 # Copiar el código fuente
 COPY app ./app
+
+# Descargar el modelo de embeddings local en tiempo de build,
+# para que no haga falta ninguna llamada de red en tiempo de ejecución
+RUN uv run python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='BAAI/bge-large-en-v1.5')"
 
 # Render pasará esta variable automáticamente (PORT)
 ENV PORT=8000

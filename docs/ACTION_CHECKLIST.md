@@ -33,7 +33,7 @@
 DATABASE_URL=postgresql://user:password@localhost:5432/eka_db
 
 # OpenAI
-OPENAI_API_KEY=sk-your-key-here
+GROQ_API_KEY=sk-your-key-here
 
 # VoyageAI
 VOYAGE_API_KEY=pa-your-key-here

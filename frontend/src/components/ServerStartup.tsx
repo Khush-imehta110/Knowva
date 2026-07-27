@@ -14,7 +14,7 @@ export function ServerStartup() {
   }, []);
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-background via-muted/20 to-accent/10 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-background flex items-center justify-center z-50">
       <div className="text-center space-y-8 px-4">
         {/* Logo/Icon animado */}
         <div className="relative inline-block">
@@ -46,7 +46,7 @@ export function ServerStartup() {
         {/* Texto principal */}
         <div className="space-y-4">
           <h1 className="text-4xl md:text-5xl font-bold text-foreground tracking-tight">
-            EKA
+            Knowva
           </h1>
           <div className="flex items-center justify-center space-x-2">
             <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
@@ -57,14 +57,14 @@ export function ServerStartup() {
             Starting server{dots}
           </p>
           <p className="text-sm text-muted-foreground max-w-md mx-auto">
-            We're preparing your Enterprise Knowledge Assistant DEMO. 
+            We're waking up your knowledge assistant.
             This may take a few moments.
           </p>
         </div>
 
         {/* Barra de progreso animada */}
         <div className="w-64 h-1 mx-auto bg-muted rounded-full overflow-hidden">
-          <div className="h-full bg-gradient-to-r from-primary to-accent animate-pulse-slow rounded-full"></div>
+          <div className="h-full bg-primary animate-pulse-slow rounded-full"></div>
         </div>
       </div>
 

@@ -8,6 +8,15 @@ from app.modules.documents.exceptions import DocumentNotFound, ForbiddenDocument
 from app.modules.documents.schemas import DocumentResponse, DocumentListResponse
 from app.modules.documents.indexing_pipeline.pipeline import IngestionPipeline
 from app.modules.documents.storage_utils import storage
+from app.core.cache import cache_get, cache_set, cache_delete_pattern
+
+DOCUMENT_LIST_TTL_SECONDS = 60
+
+
+def _invalidate_document_cache(user_id: int) -> None:
+    cache_delete_pattern(f"documents:list:{user_id}:*")
+    cache_delete_pattern(f"analytics:{user_id}")
+
 
 class DocumentService:
     
@@ -19,6 +28,7 @@ class DocumentService:
     def index_documents(self, document_ids: List[int], user: UserContext):
         self._validate_user(user)
         results = self.pipeline.process_documents(document_ids)
+        _invalidate_document_cache(user.id)
         
         return {"results": results}
     
@@ -31,7 +41,9 @@ class DocumentService:
         if document.file_path:
             storage.delete_file(document.file_path)
         
-        return self.repository.delete_document(document_id)
+        result = self.repository.delete_document(document_id)
+        _invalidate_document_cache(user.id)
+        return result
     
     def get_document(self, document_id: int, user: UserContext) -> DocumentResponse:
         document = self._get_owned_document_or_404(document_id, user.id)
@@ -40,14 +52,21 @@ class DocumentService:
     def list_documents(self, user: UserContext, skip: int = 0, limit: int = 100) -> DocumentListResponse:
 
         self._validate_user(user)
+
+        cache_key = f"documents:list:{user.id}:{skip}:{limit}"
+        cached = cache_get(cache_key)
+        if cached is not None:
+            return DocumentListResponse.model_validate(cached)
         
         documents = self.repository.get_documents_by_user(user.id, skip, limit)
         total = self.repository.count_documents_by_user(user.id)
         
-        return DocumentListResponse(
+        response = DocumentListResponse(
             total=total,
             documents=[DocumentResponse.model_validate(doc) for doc in documents]
         )
+        cache_set(cache_key, response.model_dump(mode="json"), ttl_seconds=DOCUMENT_LIST_TTL_SECONDS)
+        return response
 
 
     async def upload_documents(self, files: List[UploadFile], user: UserContext) -> List[Document]:
@@ -74,6 +93,7 @@ class DocumentService:
             )
             documents.append(document)
         
+        _invalidate_document_cache(user.id)
         return documents
     # Security Section
 

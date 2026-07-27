@@ -24,11 +24,9 @@ export default function AuthPage() {
     try {
        const response = await axios.post(`${settings.backendUrl}/auth/login`, { email, password })
        const jwt = response.data.access_token
-       console.log("Received JWT:", jwt)
        localStorage.setItem("token", jwt)
       // Redirect to dashboard
        router.push("/dashboard")
-       console.log("Login successful")
     } catch (err) {
       const error = err as AxiosError
       if (error.response && error.response.status === 401) {  
@@ -38,7 +36,6 @@ export default function AuthPage() {
         console.error("Login error:", err)
       }
     } finally {
-      console.log(`${settings.backendUrl}/auth/login`, { email, password })
       setIsLoading(false)
     }
   }
@@ -48,8 +45,7 @@ export default function AuthPage() {
     setError("")
     
     try {
-        const response = await axios.post(`${settings.backendUrl}/auth/register`, userData)
-        console.log("Registration successful:", response.data)
+        await axios.post(`${settings.backendUrl}/auth/register`, userData)
         setIsLogin(true) 
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error creating account")

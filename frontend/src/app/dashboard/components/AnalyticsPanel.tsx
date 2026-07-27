@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { ArrowLeft, CheckCircle2, Zap, DollarSign, Info } from "lucide-react";
-import { settings } from "@/lib/settings";
+import { apiClient } from "@/lib/apiClient";
 
 interface AnalyticsData {
   citation_rate: number;
@@ -18,6 +18,7 @@ interface AnalyticsData {
   llm_response_time_p95: number;
   response_time_p95: number;
   total_indexing_cost: number;
+  query_volume_daily: number[];
 }
 
 function AnalyticsPanel({ onBack }: { onBack: () => void }) {
@@ -28,19 +29,8 @@ function AnalyticsPanel({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     const fetchAnalytics = async () => {
       try {
-        const token = localStorage.getItem("token");
-        const response = await fetch(`${settings.backendUrl}/analytics/`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch analytics");
-        }
-
-        const data = await response.json();
-        setAnalyticsData(data);
+        const response = await apiClient.get<AnalyticsData>("/analytics/");
+        setAnalyticsData(response.data);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unknown error");
       } finally {
@@ -53,7 +43,7 @@ function AnalyticsPanel({ onBack }: { onBack: () => void }) {
 
   if (loading) {
     return (
-      <div className="w-full h-full min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/5 flex items-center justify-center">
+      <div className="w-full h-full min-h-screen bg-background flex items-center justify-center">
         <div className="text-muted-foreground">Loading analytics...</div>
       </div>
     );
@@ -61,7 +51,7 @@ function AnalyticsPanel({ onBack }: { onBack: () => void }) {
 
   if (error || !analyticsData) {
     return (
-      <div className="w-full h-full min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/5 flex items-center justify-center">
+      <div className="w-full h-full min-h-screen bg-background flex items-center justify-center">
         <div className="text-destructive">Error: {error || "No data available"}</div>
       </div>
     );
@@ -102,11 +92,11 @@ function AnalyticsPanel({ onBack }: { onBack: () => void }) {
     { label: "Document Indexing", value: analyticsData.total_indexing_cost },
   ];
 
-  // Generate mock query volume (since we don't have daily breakdown)
-  const queryVolume = Array.from({ length: 30 }, () => Math.floor(Math.random() * 20) + 10);
+  // Real query volume for the last 30 days (from actual event timestamps)
+  const queryVolume = analyticsData.query_volume_daily;
   
   return (
-    <div className="w-full h-full min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/5 flex flex-col overflow-y-auto">
+    <div className="w-full h-full min-h-screen bg-background flex flex-col overflow-y-auto">
       {/* Header */}
       <div className="flex items-center gap-6 px-8 py-6 border-b bg-card/95 ">
         <button

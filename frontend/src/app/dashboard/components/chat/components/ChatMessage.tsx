@@ -68,7 +68,7 @@ export function ChatMessage({ message, onOpenSources }: ChatMessageProps) {
       <div className={`flex flex-col space-y-3 ${isUser ? "max-w-[75%]" : "max-w-[80%]"}`}>
         {/* Message bubble */}
         {isUser ? (
-          <Card className="px-5 py-2 shadow-md hover:shadow-lg transition-all duration-200 bg-gradient-to-br from-primary/20 to-accent/20 text-primary-foreground rounded-3xl rounded-tr-md border-0">
+          <Card className="px-5 py-2 shadow-sm bg-primary text-primary-foreground rounded-3xl rounded-tr-md border-0">
             <p className="text-sm whitespace-pre-wrap leading-relaxed text-card-foreground">
               {message.content}
             </p>
@@ -83,11 +83,11 @@ export function ChatMessage({ message, onOpenSources }: ChatMessageProps) {
           }`}>
             {/* Header with icon, name and confidence badge */}
             <div className="flex items-center gap-3 px-4 pb-3">
-              <div className="w-8 h-8 rounded-md bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center flex-shrink-0">
+              <div className="w-8 h-8 rounded-md bg-primary/10 flex items-center justify-center flex-shrink-0">
                 <Bot className="w-4 h-4 text-accent" />
               </div>
               <span className="font-semibold text-sm text-foreground">
-                EKA Response
+                Knowva response
               </span>
               {displayConfidence !== undefined && (
                 <Badge

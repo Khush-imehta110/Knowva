@@ -9,9 +9,10 @@ from app.core.environment import settings
 def generate_answer(query: str, chunks: List[Dict[str, any]]) -> Dict[str, any]:
     try:
         llm = ChatOpenAI(
-            model="gpt-4o-mini",
+            model="llama-3.3-70b-versatile",
             temperature=0.0,
-            api_key=settings.OPENAI_API_KEY
+            api_key=settings.GROQ_API_KEY,
+            base_url="https://api.groq.com/openai/v1"
         )
         prompt = ChatPromptTemplate.from_template(
             """

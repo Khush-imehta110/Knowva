@@ -1,8 +1,12 @@
 import math
+from datetime import datetime, timedelta, timezone
 
 from app.modules.analytics.repository import AnalyticsRepository
 from app.modules.analytics.types import EventType
 from app.modules.documents.repository import DocumentRepository
+from app.core.cache import cache_get, cache_set
+
+ANALYTICS_TTL_SECONDS = 30
 
 class AnalyticsService:
     def __init__(self, db_session):
@@ -10,6 +14,12 @@ class AnalyticsService:
 
     def get_analytics(self, user):
         user_id= user.id
+
+        cache_key = f"analytics:{user_id}"
+        cached = cache_get(cache_key)
+        if cached is not None:
+            return cached
+
         analytics_repo = AnalyticsRepository(self.db_session)
         rag_events= analytics_repo.get_events_by_user_and_type(user_id, EventType.RAG_QUERY_COMPLETED)
         # RAG EVENTS METRICS
@@ -53,8 +63,17 @@ class AnalyticsService:
         documents= documents_repo.get_documents_by_user(user_id)
         total_indexing_cost= sum(doc.indexing_cost for doc in documents if doc.indexing_cost)
 
+        # Real daily query volume for the last 30 days (replaces the old randomly-generated placeholder)
+        today = datetime.now(timezone.utc).date()
+        daily_counts = {(today - timedelta(days=i)): 0 for i in range(29, -1, -1)}
+        for event in rag_events:
+            event_date = event.created_at.date()
+            if event_date in daily_counts:
+                daily_counts[event_date] += 1
+        query_volume_daily = list(daily_counts.values())
 
-        return { 
+
+        result = { 
                 "citation_rate": citation_rate,
                 "no_answer_rate": no_answer_rate,
                 "avg_response_time": avg_response_time,
@@ -69,8 +88,11 @@ class AnalyticsService:
                 "vector_retrieval_time_p95": vector_p95_value,
                 "llm_response_time_p95": llm_p95_value,
                 "response_time_p95": response_p95_value,
-                "total_indexing_cost": total_indexing_cost
+                "total_indexing_cost": total_indexing_cost,
+                "query_volume_daily": query_volume_daily
                }
+        cache_set(cache_key, result, ttl_seconds=ANALYTICS_TTL_SECONDS)
+        return result
 
 
 def middleware_function():

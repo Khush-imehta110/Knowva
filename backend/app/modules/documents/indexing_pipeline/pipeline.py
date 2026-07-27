@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from .preprocessing.preprocessor import Preprocessor
 from .chunks.chunker import Chunker
 from .embeddings.embedder import Embedder
-from app.modules.documents.storage_utils import SupabaseStorage
+from app.modules.documents.storage_utils import LocalStorage
 from app.modules.documents.repository import DocumentRepository
 from app.modules.chat.pricing import calculate_indexing_cost
 import tempfile
@@ -18,7 +18,7 @@ import os
 class IngestionPipeline:
     """Pipeline completo de ingestion de documentos"""
     
-    def __init__(self, db_session: Session, storage: SupabaseStorage):
+    def __init__(self, db_session: Session, storage: LocalStorage):
         self.db = db_session
         self.storage = storage
         

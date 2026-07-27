@@ -5,7 +5,7 @@ import { LandingHeader, HeroSection, FeaturesSection } from "@/app/home/componen
 import { LANDING_FEATURES, LANDING_STATS } from "@/app/home/constants";
 
 /**
- * Home Page - Landing page for EKA (Enterprise Knowledge Assistant)
+ * Home Page - Landing page for Knowva
  * Responsibility: Presenting the product and directing users to register/login
  */
 export default function Home() {
@@ -19,7 +19,7 @@ export default function Home() {
   const navigateToDashboard = () => handleNavigation("/dashboard");
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/5">
+    <div className="min-h-screen bg-background">
       {/* Header */}
       <LandingHeader 
         onLogin={navigateToAuth}

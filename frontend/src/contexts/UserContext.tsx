@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { settings } from "@/lib/settings";
+import { apiClient } from "@/lib/apiClient";
 
 interface User {
   id: number;
@@ -28,24 +28,14 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     try {
       setIsLoading(true);
       setError(null);
-      
+
       const token = localStorage.getItem("token");
       if (!token) {
         throw new Error("No authentication token found");
       }
 
-      const response = await fetch(`${settings.backendUrl}/auth/me`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch user data");
-      }
-
-      const data = await response.json();
-      setUser(data.user);
+      const response = await apiClient.get("/auth/me");
+      setUser(response.data.user);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");
       setUser(null);

@@ -1,6 +1,6 @@
 import { Message } from "@/app/dashboard/types";
 import { CHAT_CONSTANTS } from '@/app/dashboard/constants';
-import { settings } from "@/lib/settings";
+import { apiClient } from "@/lib/apiClient";
 
 export class ChatService {
   private static _lastSources: any = null;
@@ -23,26 +23,11 @@ export class ChatService {
   // Generate AI response (now sends to real backend)
   static async generateResponse(message: string): Promise<string> {
     try {
-      const token = localStorage.getItem("token");
-      const response = await fetch(`${settings.backendUrl}/chat/answer`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          query: message,
-        }),
+      const response = await apiClient.post("/chat/answer", {
+        query: message,
       });
 
-      if (!response.ok) {
-        // Intentar obtener el mensaje de error del backend
-        const errorData = await response.json().catch(() => null);
-        const errorMessage = errorData?.detail || errorData?.message || response.statusText;
-        throw new Error(errorMessage);
-      }
-
-      const data = await response.json();
+      const data = response.data;
       
       // Store sources temporarily to attach to message later (map to UI shape)
       this._lastSources = (data.sources || []).map((src: any) => ({
@@ -62,10 +47,10 @@ export class ChatService {
       }
       
       return data.answer || "Could not process the query.";
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating response:', error);
       // Devolver el error real del backend
-      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
+      const errorMessage = error?.response?.data?.detail || error?.response?.data?.message || (error instanceof Error ? error.message : "Unknown error occurred");
       return `Sorry, there was an error: ${errorMessage}`;
     }
   }
@@ -85,27 +70,20 @@ export class ChatService {
 
   // Upload documents to backend `/documents` endpoint
   static async uploadDocuments(files: File[], fileNames?: string[]): Promise<{ ok: boolean; message?: string }>{
-    const token = localStorage.getItem("token");
     const formData = new FormData();
     files.forEach((file) => formData.append("files", file));
     if (fileNames && fileNames.length) {
       fileNames.forEach((name) => formData.append("fileNames", name));
     }
 
-    const response = await fetch(`${settings.backendUrl}/documents`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      body: formData,
-    });
-
-    if (!response.ok) {
-      const text = await response.text().catch(() => '');
-      return { ok: false, message: text || response.statusText };
+    try {
+      const response = await apiClient.post("/documents", formData);
+      const data = response.data;
+      return { ok: true, message: (data && (data.message || data.detail)) || 'Files uploaded and ingested successfully.' };
+    } catch (error: any) {
+      const message = error?.response?.data?.detail || error?.response?.data?.message || error?.message || 'Upload failed';
+      return { ok: false, message };
     }
-    const data = await response.json().catch(() => ({ message: 'Files uploaded and ingested successfully.' }));
-    return { ok: true, message: (data && (data.message || data.detail)) || 'Files uploaded and ingested successfully.' };
   }
 
   // Validate file upload

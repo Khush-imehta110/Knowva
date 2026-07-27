@@ -10,32 +10,36 @@ import {
 
 export const LANDING_FEATURES = [
   {
+    tag: "chat",
     icon: MessageSquare,
-    title: "AI Chat with Citations",
-    description: "Get instant answers from your company's knowledge base with verifiable citations."
+    title: "Answers, not links",
+    description: "Ask a question in plain language and get a direct answer, pulled straight from your team's documents."
   },
   {
+    tag: "sources",
     icon: FileText,
-    title: "Document Integration",
-    description: "Connect PDFs, Google Drive, Confluence, and Notion to centralize your knowledge."
+    title: "Every claim, sourced",
+    description: "Each answer carries a citation back to the exact page it came from, so you can check it yourself."
   },
   {
+    tag: "search",
     icon: Search,
-    title: "Smart Search",
-    description: "Find information across all your internal documents with AI-powered semantic search."
+    title: "Finds what you meant",
+    description: "Semantic search understands intent, not just keywords, so the right document surfaces even if the wording differs."
   },
   {
+    tag: "access",
     icon: Shield,
-    title: "Enterprise Security",
-    description: "Role-based access control, SSO integration, and data isolation for your organization."
+    title: "Only your team sees it",
+    description: "Role-based access and data isolation keep every workspace's knowledge private to that workspace."
   }
 ];
 
 export const LANDING_STATS = [
-  { icon: Users, value: "1,000+", label: "Active Users" },
-  { icon: FileText, value: "100k+", label: "Documents Indexed" },
-  { icon: Clock, value: "40%", label: "Time Saved" },
-  { icon: CheckCircle, value: "92%", label: "Citation Rate" }
+  { icon: Users, value: "1,000+", label: "People asking questions" },
+  { icon: FileText, value: "100k+", label: "Pages indexed" },
+  { icon: Clock, value: "40%", label: "Less time searching" },
+  { icon: CheckCircle, value: "92%", label: "Answers with a citation" }
 ];
 
 export const LANDING_BENEFITS = [

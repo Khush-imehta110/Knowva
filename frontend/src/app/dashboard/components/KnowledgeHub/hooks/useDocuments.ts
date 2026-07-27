@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { settings } from "@/lib/settings";
+import { apiClient } from "@/lib/apiClient";
 import { countChatQueries } from "../utils/chatUtils";
 
 interface Document {
@@ -31,27 +31,10 @@ export function useDocuments() {
     try {
       setIsLoading(true);
       setError(null);
-      
-      const token = localStorage.getItem("token");
-      if (!token) {
-        throw new Error("No authentication token found");
-      }
 
-      const response = await fetch(`${settings.backendUrl}/documents?skip=0&limit=100`, {
-        headers: {
-          "Authorization": `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-        const errorMessage = errorData?.detail || errorData?.message || `HTTP ${response.status}: ${response.statusText}`;
-        throw new Error(errorMessage);
-      }
-
-      const data: DocumentsResponse = await response.json();
-      setDocuments(data.documents);
-      setTotal(data.total);
+      const response = await apiClient.get<DocumentsResponse>("/documents?skip=0&limit=100");
+      setDocuments(response.data.documents);
+      setTotal(response.data.total);
       setTotalQueries(countChatQueries());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch documents");
@@ -64,24 +47,8 @@ export function useDocuments() {
   const deleteDocument = async (id: number) => {
     try {
       setDeletingDocId(id);
-      
-      const token = localStorage.getItem("token");
-      if (!token) {
-        throw new Error("No authentication token found");
-      }
 
-      const response = await fetch(`${settings.backendUrl}/documents/${id}`, {
-        method: "DELETE",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-        const errorMessage = errorData?.detail || errorData?.message || `HTTP ${response.status}: ${response.statusText}`;
-        throw new Error(errorMessage);
-      }
+      await apiClient.delete(`/documents/${id}`);
 
       setDocuments(documents.filter((doc) => doc.id !== id));
       return true;

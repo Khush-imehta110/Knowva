@@ -10,7 +10,7 @@ interface LoadingBarProps {
 }
 
 
-const EKA_STEPS = [
+const KNOWVA_STEPS = [
   "Analyzing the context of your question",
   "Searching the business knowledge base",
   "Checking relevant sources",
@@ -32,11 +32,11 @@ export function LoadingBar({ text }: LoadingBarProps) {
         }
       }, 100);
     }
-    // Animar pasos de EKA
+    // Animar pasos de Knowva
     stepRef.current = 0;
     setStep(0);
     const interval = setInterval(() => {
-      stepRef.current = (stepRef.current + 1) % EKA_STEPS.length;
+      stepRef.current = (stepRef.current + 1) % KNOWVA_STEPS.length;
       setStep(stepRef.current);
     }, 1800);
     return () => clearInterval(interval);
@@ -47,7 +47,7 @@ export function LoadingBar({ text }: LoadingBarProps) {
       <Card className="w-full max-w-md px-4 py-3 bg-background/95 border border-border/40 shadow rounded-xl flex flex-col items-center">
         <div className="flex items-center gap-2 mb-1">
           <Loader2 className="w-4 h-4 text-primary animate-spin" />
-          <span className="text-sm font-medium text-muted-foreground">{text || "EKA está trabajando en tu respuesta..."}</span>
+          <span className="text-sm font-medium text-muted-foreground">{text || "Knowva está trabajando en tu respuesta..."}</span>
         </div>
         <div className="w-full bg-muted rounded-full h-2 mt-1">
           <div
@@ -57,7 +57,7 @@ export function LoadingBar({ text }: LoadingBarProps) {
           />
         </div>
         <div className="mt-2 text-xs text-center text-muted-foreground/80 font-normal min-h-[18px]">
-          {EKA_STEPS[step]}
+          {KNOWVA_STEPS[step]}
         </div>
       </Card>
     </div>

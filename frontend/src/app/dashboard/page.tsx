@@ -9,7 +9,7 @@ import AnalyticsPanel from "@/app/dashboard/components/AnalyticsPanel";
 import KnowledgeHubPanel from "@/app/dashboard/components/KnowledgeHub/KnowledgeHubPanel";
 import { useRouter } from "next/navigation";
 import { Toaster } from "sonner";
-import { settings } from "@/lib/settings";
+import { apiClient } from "@/lib/apiClient";
 import { UserProvider } from "@/contexts/UserContext";
 
 export default function Dashboard() {
@@ -20,37 +20,21 @@ export default function Dashboard() {
   
   useEffect(() => {
     const token = localStorage.getItem("token");
-    fetch(`${settings.backendUrl}/auth/me`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
-      .then((response) => {
-        if (response.status === 401) {
-          router.replace("/auth");
-        }
-      })
-      .catch(() => {
-        router.replace("/auth");
-      });
+    if (!token) {
+      router.replace("/auth");
+      return;
+    }
+    apiClient.get("/auth/me").catch(() => {
+      // apiClient's interceptor already redirects to /auth on 401;
+      // this catch just prevents an unhandled rejection warning.
+    });
   }, [router]);
 
   // Función para obtener el número real de documentos
   const fetchDocumentCount = async () => {
     try {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-
-      const response = await fetch(`${settings.backendUrl}/documents?skip=0&limit=1`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setDocumentCount(data.total || 0);
-      }
+      const response = await apiClient.get("/documents?skip=0&limit=1");
+      setDocumentCount(response.data.total || 0);
     } catch (error) {
       console.error("Error fetching document count:", error);
     }
@@ -82,7 +66,7 @@ export default function Dashboard() {
     <>
       <Toaster position="top-right" richColors />
       <UserProvider>
-        <div className="flex h-screen bg-gradient-to-br from-background via-muted/20 to-accent/5 overflow-hidden">
+        <div className="flex h-screen bg-background overflow-hidden">
           {/* Column 1: Sidebar Navigation - Fixed width */}
         {!showAnalytics && !showKnowledgeHub && (
           <DashboardSidebar

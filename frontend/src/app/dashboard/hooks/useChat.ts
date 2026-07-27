@@ -15,13 +15,11 @@ export function useChat() {
   const addMessage = useCallback((message: Message) => {
     setMessages(prev => {
       const newMessages = [...prev, message];
-      
-      // Guardar en localStorage y disparar evento
       localStorage.setItem("chat_history", JSON.stringify(newMessages));
-      window.dispatchEvent(new Event("chat_updated"));
-      
       return newMessages;
     });
+    // Disparar el evento fuera del updater de estado, no durante el render
+    window.dispatchEvent(new Event("chat_updated"));
   }, []);
 
   const sendMessage = useCallback(async (content: string) => {

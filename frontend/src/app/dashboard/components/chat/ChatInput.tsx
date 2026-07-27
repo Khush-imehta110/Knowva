@@ -54,7 +54,7 @@ export function ChatInput({
             onClick={handleSendMessage}
             disabled={!canSend || disabled}
             size="sm"
-            className="h-8 w-8 p-0 bg-gradient-to-r from-primary to-accent hover:shadow-md transition-all duration-200 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
+            className="h-8 w-8 p-0 bg-primary hover:bg-primary/90 transition-colors rounded-xl disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
           >
             <Send className="w-4 h-4" />
           </Button>
