@@ -19,7 +19,7 @@ COPY app ./app
 
 # Descargar el modelo de embeddings local en tiempo de build,
 # para que no haga falta ninguna llamada de red en tiempo de ejecución
-RUN uv run python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='BAAI/bge-large-en-v1.5')"
+RUN uv run python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='BAAI/bge-small-en-v1.5')"
 
 # Render pasará esta variable automáticamente (PORT)
 ENV PORT=8000

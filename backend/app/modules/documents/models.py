@@ -27,7 +27,7 @@ class Embedding(Base):
     __tablename__ = "embeddings"
 
     id = Column(Integer, primary_key=True, index=True)
-    embedding = Column(Vector(1024), nullable=False)
+    embedding = Column(Vector(384), nullable=False)
     meta_data = Column(JSONB, nullable=True)
     text = Column(String, nullable=False)
     document_id = Column(Integer, ForeignKey("documents.id", ondelete="CASCADE"), nullable=True, index=True)

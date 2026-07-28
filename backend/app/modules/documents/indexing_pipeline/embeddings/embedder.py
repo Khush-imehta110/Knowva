@@ -8,9 +8,10 @@ from fastembed import TextEmbedding
 from sqlalchemy.orm import Session
 from app.modules.documents.models import Embedding
 
-# BAAI/bge-large-en-v1.5 produce vectores de 1024 dimensiones,
-# igual que la columna `embedding VECTOR(1024)` en la base de datos.
-EMBEDDING_MODEL_NAME = "BAAI/bge-large-en-v1.5"
+# BAAI/bge-small-en-v1.5 produce vectores de 384 dimensiones y pesa ~130MB
+# (frente a ~1.3GB del modelo anterior), para caber cómodamente dentro
+# del límite de RAM de 512MB del plan gratuito de Render.
+EMBEDDING_MODEL_NAME = "BAAI/bge-small-en-v1.5"
 
 
 @lru_cache(maxsize=1)
