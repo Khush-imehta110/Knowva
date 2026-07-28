@@ -37,7 +37,11 @@ export default function DocumentCard({ doc, onDelete, isDeleting }: DocumentCard
   };
 
   const formatDate = (dateString: string): string => {
-    const date = new Date(dateString);
+    // El backend envía la fecha en UTC pero sin marcador de zona horaria
+    // (ej. "2026-07-28T14:23:00"), y JS interpretaría eso como hora local
+    // si no se lo indicamos explícitamente, causando un desfase.
+    const hasTimezone = /Z$|[+-]\d{2}:\d{2}$/.test(dateString);
+    const date = new Date(hasTimezone ? dateString : `${dateString}Z`);
     const now = new Date();
     const diffMs = now.getTime() - date.getTime();
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
